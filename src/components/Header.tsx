@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 
 interface HeaderProps {
-  activeTab: 'overview' | 'courses' | 'assignments' | 'timetable' | 'database' | 'admin';
-  setActiveTab: (tab: 'overview' | 'courses' | 'assignments' | 'timetable' | 'database' | 'admin') => void;
+  activeTab: 'overview' | 'courses' | 'units_done' | 'assignments' | 'timetable' | 'database' | 'admin';
+  setActiveTab: (tab: 'overview' | 'courses' | 'units_done' | 'assignments' | 'timetable' | 'database' | 'admin') => void;
   onOpenStudentID?: () => void;
 }
 
@@ -31,6 +31,8 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
     sessionMinutesLeft,
     refreshSession,
     notifications,
+    studentCompletedUnits,
+    assignmentsWithContext,
     markAllNotificationsAsRead,
     switchPersona,
     logout,
@@ -41,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   const unreadCount = notifications.filter(n => !n.Read).length;
+  const pendingCount = assignmentsWithContext.filter(a => !a.isSubmitted).length;
 
   return (
     <header className="sticky top-0 z-40 bg-[#002B49] text-white border-b border-[#001f35] shadow-sm">
@@ -63,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium">
+          <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 text-sm font-medium">
             <button
               onClick={() => setActiveTab('overview')}
               className={`px-3 py-1.5 rounded-md text-xs lg:text-sm transition-colors whitespace-nowrap ${
@@ -85,6 +88,19 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
               My Units
             </button>
             <button
+              onClick={() => setActiveTab('units_done')}
+              className={`px-3 py-1.5 rounded-md text-xs lg:text-sm transition-colors whitespace-nowrap ${
+                activeTab === 'units_done'
+                  ? 'bg-white/15 text-white font-semibold'
+                  : 'text-slate-200 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Units Done
+              <span className="ml-1.5 px-1.5 py-0.2 bg-emerald-500/25 text-emerald-300 font-bold rounded text-[10px] tabular-nums">
+                {studentCompletedUnits.length}
+              </span>
+            </button>
+            <button
               onClick={() => setActiveTab('assignments')}
               className={`px-3 py-1.5 rounded-md text-xs lg:text-sm transition-colors whitespace-nowrap relative ${
                 activeTab === 'assignments'
@@ -93,9 +109,11 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
               }`}
             >
               Assignments
-              <span className="ml-1.5 px-1.5 py-0.2 bg-amber-500 text-slate-950 font-bold rounded text-[10px] tabular-nums">
-                5
-              </span>
+              {pendingCount > 0 && (
+                <span className="ml-1.5 px-1.5 py-0.2 bg-amber-500 text-slate-950 font-bold rounded text-[10px] tabular-nums">
+                  {pendingCount}
+                </span>
+              )}
             </button>
             <button
               onClick={() => setActiveTab('timetable')}
@@ -363,6 +381,68 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
 
           </div>
         </div>
+
+        {/* Mobile Navigation Toolbar */}
+        <nav className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-2.5 pt-1 border-t border-white/10 text-xs font-medium">
+          <button
+            onClick={() => setActiveTab('overview')}
+            className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              activeTab === 'overview' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Dashboard
+          </button>
+          <button
+            onClick={() => setActiveTab('courses')}
+            className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              activeTab === 'courses' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            My Units
+          </button>
+          <button
+            onClick={() => setActiveTab('units_done')}
+            className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              activeTab === 'units_done' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Units Done ({studentCompletedUnits.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('assignments')}
+            className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              activeTab === 'assignments' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Assignments ({pendingCount})
+          </button>
+          <button
+            onClick={() => setActiveTab('timetable')}
+            className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+              activeTab === 'timetable' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Timetable
+          </button>
+          {currentRole === 'admin' && (
+            <>
+              <button
+                onClick={() => setActiveTab('database')}
+                className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+                  activeTab === 'database' ? 'bg-white/15 text-white font-semibold' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                Database
+              </button>
+              <button
+                onClick={() => setActiveTab('admin')}
+                className="px-2.5 py-1.5 rounded-md whitespace-nowrap bg-amber-500/20 text-amber-300 font-semibold"
+              >
+                Admin
+              </button>
+            </>
+          )}
+        </nav>
       </div>
     </header>
   );

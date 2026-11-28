@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { TimeSimulatorBar } from './components/TimeSimulatorBar';
 import { HappeningNowBanner } from './components/HappeningNowBanner';
 import { CourseList } from './components/CourseList';
+import { UnitsDoneView } from './components/UnitsDoneView';
 import { AssignmentHub } from './components/AssignmentHub';
 import { TimetableCalendar } from './components/TimetableCalendar';
 import { NotificationModal } from './components/NotificationModal';
@@ -57,8 +58,7 @@ function DashboardContent() {
     showToast
   } = useDashboard();
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'assignments' | 'timetable' | 'database' | 'admin'>('overview');
-  const [courseInitialView, setCourseInitialView] = useState<'all' | 'current' | 'done'>('all');
+  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'units_done' | 'assignments' | 'timetable' | 'database' | 'admin'>('overview');
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string | null>(null);
   const [isExamCardOpen, setIsExamCardOpen] = useState(false);
   const [isELibraryOpen, setIsELibraryOpen] = useState(false);
@@ -81,10 +81,7 @@ function DashboardContent() {
       {/* Primary KCA Portal Navigation Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={(tab) => {
-          if (tab === 'courses') setCourseInitialView('all');
-          setActiveTab(tab);
-        }}
+        setActiveTab={setActiveTab}
         onOpenStudentID={() => setIsStudentIDOpen(true)}
       />
 
@@ -145,10 +142,7 @@ function DashboardContent() {
               {/* KPI metrics strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 text-center">
                 <button
-                  onClick={() => {
-                    setCourseInitialView('done');
-                    setActiveTab('courses');
-                  }}
+                  onClick={() => setActiveTab('units_done')}
                   className="bg-emerald-50 hover:bg-emerald-100/70 p-2.5 rounded-xl border border-emerald-200 transition-colors text-center"
                   title="Click to view all Units Done"
                 >
@@ -158,10 +152,7 @@ function DashboardContent() {
                   </span>
                 </button>
                 <button
-                  onClick={() => {
-                    setCourseInitialView('current');
-                    setActiveTab('courses');
-                  }}
+                  onClick={() => setActiveTab('courses')}
                   className="bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border border-slate-100 transition-colors text-center"
                 >
                   <span className="text-[11px] text-slate-500 font-medium block">Enrolled</span>
@@ -339,21 +330,18 @@ function DashboardContent() {
                   </div>
 
                   {/* Quick Summary Strip for Units Done */}
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
                     <div className="flex items-center gap-2 text-slate-600">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>
-                        <strong className="text-slate-900">{studentCompletedUnits.length} Units Done</strong> from previous semester (Sep–Dec 2025)
+                        <strong className="text-slate-900">{studentCompletedUnits.length} Units Done</strong> across past semesters &amp; academic years
                       </span>
                     </div>
                     <button
-                      onClick={() => {
-                        setCourseInitialView('done');
-                        setActiveTab('courses');
-                      }}
+                      onClick={() => setActiveTab('units_done')}
                       className="text-emerald-700 font-semibold hover:underline flex items-center gap-1 shrink-0"
                     >
-                      <span>View Transcript</span>
+                      <span>Open Units Done</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -553,8 +541,13 @@ function DashboardContent() {
         {activeTab === 'courses' && (
           <CourseList
             onSelectUnitAssignments={handleSelectUnitAssignments}
-            initialView={courseInitialView}
+            onOpenUnitsDone={() => setActiveTab('units_done')}
           />
+        )}
+
+        {/* UNITS DONE (PAST ACADEMIC YEARS & SEMESTERS) TAB */}
+        {activeTab === 'units_done' && (
+          <UnitsDoneView />
         )}
 
         {/* ASSIGNMENTS TAB */}

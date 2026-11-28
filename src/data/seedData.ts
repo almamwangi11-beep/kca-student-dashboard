@@ -547,6 +547,58 @@ export const INITIAL_COMPLETED_UNITS: CompletedUnit[] = [
     Status: 'Passed'
   },
   {
+    CompletedID: 1008,
+    StudentID: 101,
+    UnitCode: 'DBIT 0101',
+    UnitName: 'Introduction to Digital Computing & Productivity',
+    SemesterCompleted: 'May-Aug 2025',
+    AcademicYear: '2024/2025',
+    Credits: 3,
+    Grade: 'A',
+    Score: 85,
+    LecturerName: 'Dr. Vincent Omwenga',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1009,
+    StudentID: 101,
+    UnitCode: 'DBIT 0102',
+    UnitName: 'Foundation Mathematics for Business IT',
+    SemesterCompleted: 'May-Aug 2025',
+    AcademicYear: '2024/2025',
+    Credits: 3,
+    Grade: 'A-',
+    Score: 77,
+    LecturerName: 'Prof. Daniel Kiprono',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1010,
+    StudentID: 101,
+    UnitCode: 'DBIT 0103',
+    UnitName: 'Principles of Economics & Business Studies',
+    SemesterCompleted: 'May-Aug 2025',
+    AcademicYear: '2024/2025',
+    Credits: 3,
+    Grade: 'B+',
+    Score: 74,
+    LecturerName: 'Dr. Samuel Kamau',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1011,
+    StudentID: 101,
+    UnitCode: 'DBIT 0104',
+    UnitName: 'Computer Essentials & Hardware Troubleshooting',
+    SemesterCompleted: 'May-Aug 2025',
+    AcademicYear: '2024/2025',
+    Credits: 4,
+    Grade: 'A',
+    Score: 82,
+    LecturerName: 'Mr. Samuel Njoroge',
+    Status: 'Passed'
+  },
+  {
     CompletedID: 1006,
     StudentID: 102,
     UnitCode: 'DBIT 1001',

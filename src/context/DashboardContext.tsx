@@ -132,7 +132,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [assignments, setAssignments] = useState<Assignment[]>(() => getInitial('assignments', INITIAL_ASSIGNMENTS));
   const [submissions, setSubmissions] = useState<Submission[]>(() => getInitial('submissions', INITIAL_SUBMISSIONS));
   const [notifications, setNotifications] = useState<NotificationLog[]>(() => getInitial('notifications', INITIAL_NOTIFICATIONS));
-  const [completedUnits, setCompletedUnits] = useState<CompletedUnit[]>(() => getInitial('completed_units', INITIAL_COMPLETED_UNITS));
+  const [completedUnits, setCompletedUnits] = useState<CompletedUnit[]>(() => getInitial('completed_units_v2', INITIAL_COMPLETED_UNITS));
   const [administrators] = useState<Administrator[]>(INITIAL_ADMINISTRATORS);
 
   // Authentication state
@@ -194,7 +194,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [timetable]);
 
   useEffect(() => {
-    localStorage.setItem('kca_dash_completed_units', JSON.stringify(completedUnits));
+    localStorage.setItem('kca_dash_completed_units_v2', JSON.stringify(completedUnits));
   }, [completedUnits]);
 
   // Session countdown timer (30 min timeout specification from SDS)
@@ -702,6 +702,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     localStorage.removeItem('kca_dash_notifications');
     localStorage.removeItem('kca_dash_timetable');
     localStorage.removeItem('kca_dash_completed_units');
+    localStorage.removeItem('kca_dash_completed_units_v2');
 
     setStudents(INITIAL_STUDENTS);
     setAssignments(INITIAL_ASSIGNMENTS);

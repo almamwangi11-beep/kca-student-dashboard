@@ -24,7 +24,8 @@ type TableKey =
   | 'SUBMISSION'
   | 'TIMETABLE'
   | 'NOTIFICATION'
-  | 'ADMINISTRATOR';
+  | 'ADMINISTRATOR'
+  | 'COMPLETED_UNIT';
 
 interface TableMeta {
   name: TableKey;
@@ -93,6 +94,12 @@ const TABLE_METAS: TableMeta[] = [
     description: 'Credentials and permissions for department administrators and supervisors.',
     primaryKey: 'AdminID',
     foreignKeys: []
+  },
+  {
+    name: 'COMPLETED_UNIT',
+    description: 'Stores past completed units, scores, grades, and semesters across academic years.',
+    primaryKey: 'CompletedID',
+    foreignKeys: ['StudentID -> STUDENT']
   }
 ];
 
@@ -107,7 +114,8 @@ export const DatabaseInspector: React.FC = () => {
     submissions,
     timetable,
     notifications,
-    administrators
+    administrators,
+    completedUnits
   } = useDashboard();
 
   const [activeTable, setActiveTable] = useState<TableKey>('STUDENT');
@@ -127,6 +135,7 @@ export const DatabaseInspector: React.FC = () => {
       case 'TIMETABLE': return timetable;
       case 'NOTIFICATION': return notifications;
       case 'ADMINISTRATOR': return administrators;
+      case 'COMPLETED_UNIT': return completedUnits;
     }
   };
 
