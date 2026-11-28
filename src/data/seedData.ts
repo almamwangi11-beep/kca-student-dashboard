@@ -8,8 +8,13 @@ import {
   Submission,
   TimetableSlot,
   NotificationLog,
-  Administrator
+  Administrator,
+  CompletedUnit
 } from '../types/database';
+import almaAvatar from '../assets/images/student_avatar_alma_1794129494539.jpg';
+import kcaCampusImg from '../assets/images/kca_university_campus_1794129494753.jpg';
+
+export { almaAvatar, kcaCampusImg };
 
 export const INITIAL_STUDENTS: Student[] = [
   {
@@ -22,7 +27,7 @@ export const INITIAL_STUDENTS: Student[] = [
     CreatedAt: '2025-09-01 08:30:00',
     Programme: 'Diploma in Business Information Technology (DBIT)',
     YearOfStudy: 'Year 1 Semester 2',
-    AvatarUrl: '/src/assets/images/student_avatar_alma_1794129494539.jpg',
+    AvatarUrl: almaAvatar,
     Phone: '+254 712 345 678'
   },
   {
@@ -474,3 +479,98 @@ export const INITIAL_ADMINISTRATORS: Administrator[] = [
     Department: 'ICT Services & Virtual Campus Directorate'
   }
 ];
+
+export const INITIAL_COMPLETED_UNITS: CompletedUnit[] = [
+  {
+    CompletedID: 1001,
+    StudentID: 101,
+    UnitCode: 'DBIT 1001',
+    UnitName: 'Communication Skills & Academic Writing',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 3,
+    Grade: 'A',
+    Score: 81,
+    LecturerName: 'Dr. Grace Wambui',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1002,
+    StudentID: 101,
+    UnitCode: 'DBIT 1002',
+    UnitName: 'Computer Hardware & Operating Systems',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 4,
+    Grade: 'A',
+    Score: 84,
+    LecturerName: 'Mr. Samuel Njoroge',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1003,
+    StudentID: 101,
+    UnitCode: 'DBIT 1003',
+    UnitName: 'Principles of Financial Accounting',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 3,
+    Grade: 'B+',
+    Score: 73,
+    LecturerName: 'CPA Lucy Muthoni',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1004,
+    StudentID: 101,
+    UnitCode: 'DBIT 1004',
+    UnitName: 'Discrete Mathematics & Logic',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 3,
+    Grade: 'A-',
+    Score: 76,
+    LecturerName: 'Prof. Daniel Kiprono',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1005,
+    StudentID: 101,
+    UnitCode: 'DBIT 1005',
+    UnitName: 'Business Organization & Professional Ethics',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 3,
+    Grade: 'A-',
+    Score: 79,
+    LecturerName: 'Ms. Beatrice Atieno',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1006,
+    StudentID: 102,
+    UnitCode: 'DBIT 1001',
+    UnitName: 'Communication Skills & Academic Writing',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 3,
+    Grade: 'B+',
+    Score: 72,
+    LecturerName: 'Dr. Grace Wambui',
+    Status: 'Passed'
+  },
+  {
+    CompletedID: 1007,
+    StudentID: 102,
+    UnitCode: 'DBIT 1002',
+    UnitName: 'Computer Hardware & Operating Systems',
+    SemesterCompleted: 'Sep-Dec 2025',
+    AcademicYear: '2025/2026',
+    Credits: 4,
+    Grade: 'A-',
+    Score: 77,
+    LecturerName: 'Mr. Samuel Njoroge',
+    Status: 'Passed'
+  }
+];
+

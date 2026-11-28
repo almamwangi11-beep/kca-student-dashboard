@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useDashboard } from '../context/DashboardContext';
+import { kcaCampusImg } from '../data/seedData';
 import {
   GraduationCap,
   Shield,
@@ -43,10 +44,9 @@ export const LoginModal: React.FC = () => {
         {/* Banner with KCA Campus Photo */}
         <div className="relative h-36 bg-[#002B49] overflow-hidden">
           <img
-            src="/src/assets/images/kca_university_campus_1794129494753.jpg"
+            src={kcaCampusImg}
             alt="KCA University Campus"
-            className="w-full h-full object-cover opacity-35"
-            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover opacity-40"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#002B49] via-[#002B49]/70 to-transparent" />
           

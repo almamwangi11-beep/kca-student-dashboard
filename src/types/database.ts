@@ -132,3 +132,18 @@ export interface AssignmentWithContext extends Assignment {
   isSubmitted: boolean;
   hoursRemaining: number;
 }
+
+export interface CompletedUnit {
+  CompletedID: number;
+  StudentID: number;
+  UnitCode: string;
+  UnitName: string;
+  SemesterCompleted: string;
+  AcademicYear: string;
+  Credits: number;
+  Grade: 'A' | 'A-' | 'B+' | 'B' | 'B-' | 'C+' | 'C' | 'D';
+  Score: number;
+  LecturerName: string;
+  Status: 'Passed' | 'Exempted';
+}
+

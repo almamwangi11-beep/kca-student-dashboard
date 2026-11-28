@@ -14,6 +14,7 @@ import {
   Flame
 } from 'lucide-react';
 import { useDashboard } from '../context/DashboardContext';
+import { kcaCampusImg } from '../data/seedData';
 
 export const CampusPulseWidget: React.FC = () => {
   const { showToast } = useDashboard();
@@ -31,9 +32,16 @@ export const CampusPulseWidget: React.FC = () => {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
       
-      {/* Widget Header */}
-      <div className="bg-gradient-to-r from-[#002138] to-[#00385F] text-white px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-2">
+      {/* Widget Header with Ruaraka Campus Photography */}
+      <div className="relative bg-[#002138] text-white px-4 py-4 flex items-center justify-between overflow-hidden">
+        <img
+          src={kcaCampusImg}
+          alt="KCA University Ruaraka Main Campus"
+          className="absolute inset-0 w-full h-full object-cover opacity-30"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#001D33]/95 via-[#002B49]/85 to-[#00385F]/75" />
+
+        <div className="relative z-10 flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -46,9 +54,9 @@ export const CampusPulseWidget: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Quick Nairobi Weather Pill */}
-          <div className="flex items-center gap-1 text-[11px] text-slate-200 bg-white/10 px-2 py-0.5 rounded-md font-mono">
+        <div className="relative z-10 flex items-center gap-2">
+          {/* Quick Nairobi Weather */}
+          <div className="flex items-center gap-1 text-[11px] text-slate-200 bg-black/25 backdrop-blur-xs px-2 py-0.5 rounded-md font-mono border border-white/10">
             <CloudSun className="w-3 h-3 text-amber-400" />
             <span>24°C</span>
           </div>
@@ -56,7 +64,7 @@ export const CampusPulseWidget: React.FC = () => {
           <button
             onClick={handleRefresh}
             title="Refresh IoT feeds"
-            className="p-1 rounded-md text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1 rounded-md text-slate-200 hover:text-white hover:bg-white/15 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>

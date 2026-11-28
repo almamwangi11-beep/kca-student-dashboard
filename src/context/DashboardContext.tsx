@@ -14,7 +14,8 @@ import {
   EnrolledCourseWithDetails,
   AssignmentWithContext,
   UrgencyCategory,
-  DayOfWeek
+  DayOfWeek,
+  CompletedUnit
 } from '../types/database';
 import {
   INITIAL_STUDENTS,
@@ -26,7 +27,9 @@ import {
   INITIAL_ASSIGNMENTS,
   INITIAL_SUBMISSIONS,
   INITIAL_NOTIFICATIONS,
-  INITIAL_ADMINISTRATORS
+  INITIAL_ADMINISTRATORS,
+  INITIAL_COMPLETED_UNITS,
+  almaAvatar
 } from '../data/seedData';
 
 export interface Toast {
@@ -70,6 +73,8 @@ interface DashboardContextType {
 
   // Aggregated Views
   enrolledCourses: EnrolledCourseWithDetails[];
+  completedUnits: CompletedUnit[];
+  studentCompletedUnits: CompletedUnit[];
   assignmentsWithContext: AssignmentWithContext[];
   activeHappeningNowSession: {
     slot: TimetableSlot;
@@ -87,6 +92,8 @@ interface DashboardContextType {
   // Actions
   toggleSubmission: (assignmentId: number, notes?: string, fileName?: string) => void;
   createAssignment: (newAssignment: Omit<Assignment, 'AssignmentID'>) => void;
+  addCompletedUnit: (unit: Omit<CompletedUnit, 'CompletedID' | 'StudentID'>) => void;
+  removeCompletedUnit: (completedId: number) => void;
   updateStudentStatus: (studentId: number, status: 'Active' | 'Suspended') => void;
   markNotificationAsRead: (notificationId: number) => void;
   markAllNotificationsAsRead: () => void;
@@ -109,7 +116,14 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   };
 
-  const [students, setStudents] = useState<Student[]>(() => getInitial('students', INITIAL_STUDENTS));
+  const [students, setStudents] = useState<Student[]>(() => {
+    const loaded = getInitial('students', INITIAL_STUDENTS);
+    return loaded.map(s =>
+      s.StudentID === 101 && (!s.AvatarUrl || s.AvatarUrl.startsWith('/src/assets/'))
+        ? { ...s, AvatarUrl: almaAvatar }
+        : s
+    );
+  });
   const [lecturers] = useState<Lecturer[]>(INITIAL_LECTURERS);
   const [rooms] = useState<Room[]>(INITIAL_ROOMS);
   const [units] = useState<Unit[]>(INITIAL_UNITS);
@@ -118,6 +132,7 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [assignments, setAssignments] = useState<Assignment[]>(() => getInitial('assignments', INITIAL_ASSIGNMENTS));
   const [submissions, setSubmissions] = useState<Submission[]>(() => getInitial('submissions', INITIAL_SUBMISSIONS));
   const [notifications, setNotifications] = useState<NotificationLog[]>(() => getInitial('notifications', INITIAL_NOTIFICATIONS));
+  const [completedUnits, setCompletedUnits] = useState<CompletedUnit[]>(() => getInitial('completed_units', INITIAL_COMPLETED_UNITS));
   const [administrators] = useState<Administrator[]>(INITIAL_ADMINISTRATORS);
 
   // Authentication state
@@ -177,6 +192,10 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   useEffect(() => {
     localStorage.setItem('kca_dash_timetable', JSON.stringify(timetable));
   }, [timetable]);
+
+  useEffect(() => {
+    localStorage.setItem('kca_dash_completed_units', JSON.stringify(completedUnits));
+  }, [completedUnits]);
 
   // Session countdown timer (30 min timeout specification from SDS)
   useEffect(() => {
@@ -343,6 +362,11 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       };
     });
   }, [currentStudent.StudentID, enrollments, units, lecturers, rooms, assignments, submissions, timetable]);
+
+  // Completed Units ("Units Done") filtered for active student
+  const studentCompletedUnits: CompletedUnit[] = useMemo(() => {
+    return completedUnits.filter(c => c.StudentID === currentStudent.StudentID);
+  }, [completedUnits, currentStudent.StudentID]);
 
   // Centralized Assignment Hub Module:
   // Aggregates assignments from enrolled courses, evaluates dynamic urgency relative to simulatedDate
@@ -550,6 +574,23 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setNotifications(prev => [newNotif, ...prev]);
   };
 
+  // Add a completed unit ("Unit Done") for active student
+  const addCompletedUnit = useCallback((newUnit: Omit<CompletedUnit, 'CompletedID' | 'StudentID'>) => {
+    const newId = Math.max(...completedUnits.map(c => c.CompletedID), 1000) + 1;
+    const record: CompletedUnit = {
+      ...newUnit,
+      CompletedID: newId,
+      StudentID: currentStudent.StudentID
+    };
+    setCompletedUnits(prev => [record, ...prev]);
+    showToast(`Added ${record.UnitCode} (${record.UnitName}) to Units Done!`, 'success');
+  }, [completedUnits, currentStudent.StudentID, showToast]);
+
+  const removeCompletedUnit = useCallback((completedId: number) => {
+    setCompletedUnits(prev => prev.filter(c => c.CompletedID !== completedId));
+    showToast('Removed record from Units Done.', 'info');
+  }, [showToast]);
+
   // Admin action: Update student account status
   const updateStudentStatus = (studentId: number, status: 'Active' | 'Suspended') => {
     setStudents(prev => prev.map(s => s.StudentID === studentId ? { ...s, AccountStatus: status } : s));
@@ -660,12 +701,14 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     localStorage.removeItem('kca_dash_submissions');
     localStorage.removeItem('kca_dash_notifications');
     localStorage.removeItem('kca_dash_timetable');
+    localStorage.removeItem('kca_dash_completed_units');
 
     setStudents(INITIAL_STUDENTS);
     setAssignments(INITIAL_ASSIGNMENTS);
     setSubmissions(INITIAL_SUBMISSIONS);
     setNotifications(INITIAL_NOTIFICATIONS);
     setTimetable(INITIAL_TIMETABLE);
+    setCompletedUnits(INITIAL_COMPLETED_UNITS);
     setCurrentStudentId(101);
     setCurrentRole('student');
     setIsLoggedIn(true);
@@ -705,6 +748,8 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         administrators,
 
         enrolledCourses,
+        completedUnits,
+        studentCompletedUnits,
         assignmentsWithContext,
         activeHappeningNowSession,
 
@@ -714,6 +759,8 @@ export const DashboardProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
         toggleSubmission,
         createAssignment,
+        addCompletedUnit,
+        removeCompletedUnit,
         updateStudentStatus,
         markNotificationAsRead,
         markAllNotificationsAsRead,

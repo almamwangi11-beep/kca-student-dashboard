@@ -45,6 +45,7 @@ function DashboardContent() {
     currentRole,
     currentStudent,
     enrolledCourses,
+    studentCompletedUnits,
     assignmentsWithContext,
     notifications,
     timetable,
@@ -57,6 +58,7 @@ function DashboardContent() {
   } = useDashboard();
 
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'assignments' | 'timetable' | 'database' | 'admin'>('overview');
+  const [courseInitialView, setCourseInitialView] = useState<'all' | 'current' | 'done'>('all');
   const [selectedUnitFilter, setSelectedUnitFilter] = useState<string | null>(null);
   const [isExamCardOpen, setIsExamCardOpen] = useState(false);
   const [isELibraryOpen, setIsELibraryOpen] = useState(false);
@@ -79,7 +81,10 @@ function DashboardContent() {
       {/* Primary KCA Portal Navigation Header */}
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          if (tab === 'courses') setCourseInitialView('all');
+          setActiveTab(tab);
+        }}
         onOpenStudentID={() => setIsStudentIDOpen(true)}
       />
 
@@ -138,25 +143,50 @@ function DashboardContent() {
               </div>
 
               {/* KPI metrics strip */}
-              <div className="grid grid-cols-3 gap-3 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 text-center">
-                <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 text-center">
+                <button
+                  onClick={() => {
+                    setCourseInitialView('done');
+                    setActiveTab('courses');
+                  }}
+                  className="bg-emerald-50 hover:bg-emerald-100/70 p-2.5 rounded-xl border border-emerald-200 transition-colors text-center"
+                  title="Click to view all Units Done"
+                >
+                  <span className="text-[11px] text-emerald-700 font-medium block">Units Done</span>
+                  <span className="text-lg font-extrabold text-emerald-900 font-mono">
+                    {studentCompletedUnits.length} Done
+                  </span>
+                </button>
+                <button
+                  onClick={() => {
+                    setCourseInitialView('current');
+                    setActiveTab('courses');
+                  }}
+                  className="bg-slate-50 hover:bg-slate-100 p-2.5 rounded-xl border border-slate-100 transition-colors text-center"
+                >
                   <span className="text-[11px] text-slate-500 font-medium block">Enrolled</span>
                   <span className="text-lg font-extrabold text-[#002B49] font-mono">
                     {enrolledCourses.length} Units
                   </span>
-                </div>
-                <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-100">
+                </button>
+                <button
+                  onClick={() => setActiveTab('assignments')}
+                  className="bg-amber-50 hover:bg-amber-100/70 p-2.5 rounded-xl border border-amber-100 transition-colors text-center"
+                >
                   <span className="text-[11px] text-amber-700 font-medium block">Pending</span>
                   <span className="text-lg font-extrabold text-amber-900 font-mono">
                     {pendingAssignments.length} Tasks
                   </span>
-                </div>
-                <div className="bg-red-50 p-2.5 rounded-xl border border-red-100">
+                </button>
+                <button
+                  onClick={() => setActiveTab('assignments')}
+                  className="bg-red-50 hover:bg-red-100/70 p-2.5 rounded-xl border border-red-100 transition-colors text-center"
+                >
                   <span className="text-[11px] text-red-700 font-medium block">Urgent</span>
                   <span className="text-lg font-extrabold text-red-700 font-mono">
                     {overdueAssignments.length + dueTodayAssignments.length} Urgent
                   </span>
-                </div>
+                </button>
               </div>
             </div>
 
@@ -306,6 +336,26 @@ function DashboardContent() {
                         </div>
                       </div>
                     ))}
+                  </div>
+
+                  {/* Quick Summary Strip for Units Done */}
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2 text-slate-600">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        <strong className="text-slate-900">{studentCompletedUnits.length} Units Done</strong> from previous semester (Sep–Dec 2025)
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setCourseInitialView('done');
+                        setActiveTab('courses');
+                      }}
+                      className="text-emerald-700 font-semibold hover:underline flex items-center gap-1 shrink-0"
+                    >
+                      <span>View Transcript</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 </div>
 
@@ -501,7 +551,10 @@ function DashboardContent() {
 
         {/* COURSES TAB */}
         {activeTab === 'courses' && (
-          <CourseList onSelectUnitAssignments={handleSelectUnitAssignments} />
+          <CourseList
+            onSelectUnitAssignments={handleSelectUnitAssignments}
+            initialView={courseInitialView}
+          />
         )}
 
         {/* ASSIGNMENTS TAB */}

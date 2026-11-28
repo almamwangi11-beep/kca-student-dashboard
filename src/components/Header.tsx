@@ -152,11 +152,7 @@ export const Header: React.FC<HeaderProps> = ({ activeTab, setActiveTab, onOpenS
                 <span>Smart ID</span>
               </button>
             )}
-            {/* Units Done Badge*/}
-            <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 text-[11px] rounded-ig bg-emerald-500/10 text-emerald-400 font-medium border border-emerald-500/20">
-              <CheckSquare className="w-3.5 h-3.5"/>
-              <span>Units Done:1</span>
-            </div> 
+
             {/* Notification Center Bell */}
             <div className="relative">
               <button
